@@ -170,6 +170,52 @@ If no API key is defined, "No API key set for OpenAI." will be returned. Any err
 
 ## Setting up application
 
+### Virtual machine setup
+
+There were 2 VMs running under VirtualBox: 1 Windows machine and 1 Ubuntu machine. All events of interest would be caused on the Windows machine. The Ubuntu machine would run Wazuh and FrostBite. As described above, both machines should have an interface attached to a common Host-Only network, to which the laptop running VirtualBox is also attached. In addition, both machines should have another interface configured for NAT, to allow downloads of various packages and other software. `hostname -I` will show the relevant IP address on Ubuntu, and `ipconfig` on Windows. As described in this document, the host-only IP of the original Ubuntu VM was `192.168.56.101`, and this should be replaced appropriately throughout.
+
+### Wazuh manager configuration
+
+Follow the relevant documentation to install Wazuh on Ubuntu. With Wazuh installed and running, take a backup copy of `/var/ossec/etc/rules/local_rules.xml` and add all 5 rules in `monitor/wazuh/local_rules.xml`. Any other rules already configured locally should be retained, being mindful of possible clashes of rule numbers. Rule `100001`, the example SSH rule, is not needed. There are changes to be made to `ossec.conf`; use `monitor/wazuh/ossec.conf.example` as a guide to these changes, but it would not normally be appropriate to simply overwrite the current file. Check that the new configuration is correct before restarting Wazuh.
+
+### Windows agent and logging configuration
+
+Install the Wazuh agent on the Windows machine and set it up to point to the host-only IP of the Ubuntu machine. Complete the enrolment procedure, and ensure that the agent is shown as Connected. As for the previous section, use `workstation/config/ossec.conf.example` as a guide for changes to be made to `C: \Program Files (x86)\ossec-agent\ossec.conf`, to collect the relevant logs. At minimum, these will be Application, Security, System, Sysmon Operational and PowerShell Operational. Once amended, restart the Wazuh agent.
+
+Install Sysmon on the Windows machine, ensuring the service is running. `sysmon-current-config.txt` is simply an example dump of current Sysmon settings from the original build; it is not designed to be imported by Sysmon. PowerShell logging should be set to capture script text, to generate event `4104`. `powershell-logging-policy.txt` is an example of the relevant policy setting, but is not itself applied to the machine.
+
+### Windows auditing configuration
+
+As appropriate for the desired tests, set various other auditing options on Windows. For example, failed logons would require auditing to log failures of Logon Events, and new Scheduled Tasks would require success auditing of Other Object Access Events. To detect attempted access to a payroll file, create the file `C: \FrostBite\Sensitive\payroll-data.txt`, enable success auditing of File System objects, and set an audit on the file to record successful Read access by the required user or users. `audit-policy.txt` is simply a dump of the audit policy of the original Windows build, again for reference only.
+
+### Application and database setup
+
+Clone the required repository onto the Ubuntu machine, and cd to `FrostBite/monitor/app`. Create and activate a Python virtual environment and install required modules, as instructed. Create the `data` folder and run `database.py` to set up the required database tables. FrostBite can be run at this point, although no alerts would be displayed.
+
+### Importing and refreshing alerts
+
+On Windows, create appropriate events and check that at least one is detected by the relevant FrostBite rule and logged as an alert by Wazuh. Copy `/var/ossec/logs/alerts/alerts.json` to `data/wazuh-alerts.json` under the app folder and run `python import_alerts.py`, from within the virtual environment. `refresh_alerts.sh` does the same thing, but the first line of the script should be modified to cd to the correct location. That is set as `/home/analyst/frostbite-app`, the location used in the original build. This should be run each time further new alerts are to be read from Wazuh.
+
+### Starting and accessing FrostBite
+
+To run FrostBite and view it with a local web browser, from the relevant directory run
+
+```bash
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Alternatively, to view it from a browser on the laptop, the host-only IP of the Ubuntu VM should be used instead of `127.0.0.1`, that is,
+
+```bash
+python -m uvicorn main:app --host 192.168.56.101 --port 8000
+```
+
+and browsed to http://192.168.56.101:8000. Ensure an appropriate firewall rule allows this if required. It is desirable to limit this access to the lab network only, as there is no log-on or other security functionality.
+
+### Optional OpenAI configuration
+
+If required, make a copy of `.env.example` as `.env` and insert an API key for OpenAI. With this file in the application directory and before running FrostBite, run `set -a; source .env; set +a`. Obvious care should be taken not to commit this file to Git. All other functionality of FrostBite will operate as normal if no API key is supplied; only attempts to elicit a description of an alert by AI will fail with an appropriate message.
+
 The following are to install and run the application only on the Ubuntu system. Various other prerequisites would apply, such as installing and configuring Wazuh manager and agent, and Sysmon and appropriate logging on the Windows system.
 
 For a fresh clone of this repository:

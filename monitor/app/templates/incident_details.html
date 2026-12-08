@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FrostBite Incident</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            color: black;
+            margin: 20px;
+        }
+
+        h1, a {
+            color: navy;
+        }
+
+        .card {
+            background: whitesmoke;
+            border: 1px solid gray;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+
+        select, textarea, button {
+            font: inherit;
+            padding: 8px;
+            border: 1px solid gray;
+        }
+
+        select, textarea {
+            background: white;
+            color: black;
+        }
+
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: lightgray;
+            color: black;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid gray;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: lightgray;
+        }
+
+        .note {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Incident {{ incident.id }}</h1>
+    <a href="/">Back to dashboard</a>
+
+    <div class="card">
+        <h2>{{ incident.title }}</h2>
+        <p><strong>Status:</strong> {{ incident.status }}</p>
+        <p><strong>Created (UTC):</strong> {{ incident.created_at }}</p>
+        <p><strong>Updated (UTC):</strong> {{ incident.updated_at }}</p>
+
+        <a href="/alerts/{{ incident.alert_id }}">
+            View linked alert {{ incident.alert_id }}
+        </a>
+    </div>
+
+    <div class="card">
+        <h2>Update Investigation</h2>
+
+        <form method="post" action="/incidents/{{ incident.id }}/update">
+            <label for="status">Status</label>
+
+            <select id="status" name="status">
+                {% for status in ["New", "Investigating", "Closed"] %}
+                <option value="{{ status }}"
+                    {% if incident.status == status %}selected{% endif %}>
+                    {{ status }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label for="note">Investigation note (optional)</label>
+
+            <textarea
+                id="note"
+                name="note"
+                rows="5"
+                maxlength="5000"
+                placeholder="Record what you checked and what you found."
+            ></textarea>
+
+            <button type="submit">Save update</button>
+        </form>
+    </div>
+
+    <h2>Investigation Timeline</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Timestamp (UTC)</th>
+                <th>Activity</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for note in notes %}
+            <tr>
+                <td>{{ note.created_at }}</td>
+                <td class="note">{{ note.note }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">No activity recorded.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

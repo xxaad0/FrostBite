@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FrostBite Alert Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            color: black;
+            margin: 20px;
+        }
+
+        h1, a {
+            color: navy;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid gray;
+            padding: 10px;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            background: lightgray;
+            width: 180px;
+        }
+
+        pre {
+            background: whitesmoke;
+            border: 1px solid gray;
+            padding: 15px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+.ai-box {
+    background: whitesmoke;
+    border: 1px solid gray;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+.ai-response {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.ai-box button {
+    font: inherit;
+    background: lightgray;
+    color: black;
+    border: 1px solid gray;
+    padding: 10px;
+    cursor: pointer;
+}
+    </style>
+</head>
+
+<body>
+    <h1>FrostBite — Alert Details</h1>
+    <a href="/">Back to dashboard</a>
+
+<form method="post" action="/alerts/{{ alert.id }}/incidents">
+    <p>
+        <button type="submit">Create or open incident</button>
+    </p>
+</form>
+
+    <table>
+        <tr>
+            <th>Alert ID</th>
+            <td>{{ alert.id }}</td>
+        </tr>
+        <tr>
+            <th>Timestamp (UTC)</th>
+            <td>{{ alert.timestamp }}</td>
+        </tr>
+        <tr>
+            <th>Agent</th>
+            <td>{{ alert.agent_name }} ({{ alert.agent_id }})</td>
+        </tr>
+        <tr>
+            <th>Computer</th>
+            <td>{{ alert.computer or "Not recorded" }}</td>
+        </tr>
+        <tr>
+            <th>Rule ID</th>
+            <td>{{ alert.rule_id }}</td>
+        </tr>
+        <tr>
+            <th>Rule level</th>
+            <td>{{ alert.rule_level }}</td>
+        </tr>
+        <tr>
+            <th>Windows event ID</th>
+            <td>{{ alert.event_id or "Not recorded" }}</td>
+        </tr>
+        <tr>
+            <th>Description</th>
+            <td>{{ alert.description }}</td>
+        </tr>
+        <tr>
+            <th>MITRE ATT&amp;CK IDs</th>
+            <td>
+                {% for technique in mitre_ids %}
+                    {{ technique }}{% if not loop.last %}, {% endif %}
+                {% else %}
+                    No mapping recorded
+                {% endfor %}
+            </td>
+        </tr>
+    </table>
+
+<div class="ai-box">
+    <h2>AI Alert Assistant</h2>
+
+    <p>
+        This will pass relevant information from any associated commands and
+scripts to OpenAI and ask it to provide an explanation.
+    </p>
+
+    <p>
+        As with any AI output, this may be incorrect, so it should always be 
+verified against available data.  
+    </p>
+
+    <form method="post" action="/alerts/{{ alert.id }}/explain">
+        <button type="submit">Explain alert with AI</button>
+    </form>
+
+    {% if ai_explanation %}
+        <h3>AI response</h3>
+        <div class="ai-response">{{ ai_explanation }}</div>
+    {% endif %}
+</div>
+
+    <h2>Original Alert JSON</h2>
+    <pre>{{ raw_json }}</pre>
+</body>
+</html>

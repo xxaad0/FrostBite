@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FrostBite Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            color: black;
+            margin: 20px;
+        }
+
+        h1 {
+            color: navy;
+        }
+
+        .card {
+            background: whitesmoke;
+            border: 1px solid gray;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input, select, button {
+            font: inherit;
+            padding: 8px;
+            border: 1px solid gray;
+        }
+
+        input, select {
+            background: white;
+            color: black;
+        }
+
+        button {
+            background: lightgray;
+            color: black;
+            cursor: pointer;
+        }
+
+        a {
+            color: navy;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid gray;
+        }
+
+        th {
+            background: lightgray;
+        }
+
+        .level {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>FrostBite</h1>
+<p><a href="/incidents">View incidents</a></p>
+    <p>Security Monitoring and Incident Investigation</p>
+
+    <div class="card">
+        <form method="get" action="/">
+            <div>
+                <label for="rule_id">Rule</label>
+                <select id="rule_id" name="rule_id">
+                    <option value="">All rules</option>
+
+                    {% for rule in ["100101", "100102", "100103", "100104", "100105"] %}
+                    <option value="{{ rule }}"
+                        {% if rule_id == rule %}selected{% endif %}>
+                        {{ rule }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="min_level">Minimum level</label>
+                <input
+                    type="number"
+                    id="min_level"
+                    name="min_level"
+                    min="0"
+                    max="15"
+                    value="{{ min_level }}"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="search">Search description or agent</label>
+                <input
+                    type="text"
+                    id="search"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Example: payroll"
+                >
+            </div>
+
+            <button type="submit">Apply filters</button>
+            <a href="/">Clear filters</a>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Matching alerts: {{ alerts | length }}</h2>
+        <p>Custom detection alerts imported from Wazuh.</p>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Agent</th>
+                    <th>Rule</th>
+                    <th>Level</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for alert in alerts %}
+                <tr>
+                    <td>{{ alert.timestamp }}</td>
+                    <td>{{ alert.agent_name }}</td>
+                    <td><a href="/alerts/{{ alert.id }}">{{alert.rule_id }}</a></td>
+                    <td class="level">{{ alert.rule_level }}</td>
+                    <td>{{ alert.description }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No alerts match these filters.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

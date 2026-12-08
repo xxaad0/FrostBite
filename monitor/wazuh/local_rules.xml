@@ -1,0 +1,74 @@
+<!-- Local rules -->
+
+<!-- Modify it at your will. -->
+<!-- Copyright (C) 2015, Wazuh Inc. -->
+
+<!-- Example -->
+<group name="local,syslog,sshd,">
+
+  <!--
+  Dec 10 01:02:02 host sshd[1234]: Failed none for root from 1.1.1.1 port 1066 ssh2
+  -->
+  <rule id="100001" level="5">
+    <if_sid>5716</if_sid>
+    <srcip>1.1.1.1</srcip>
+    <description>sshd: authentication failed from IP 1.1.1.1.</description>
+    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+
+</group>
+<group name="frostbite,windows,">
+  <rule id="100101" level="7">
+   <if_sid>61603,92057</if_sid>
+   <field name="win.eventdata.image" type="pcre2">(?i)\\powershell\.exe$</field>
+   <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(?:e|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)\s</field>
+   <description>Powershell - Encoded Command Launched -- FrostBite -- Review needed</description>
+   <mitre>
+    <id>T1059.001</id>
+   </mitre>
+  </rule>
+</group>
+
+<group name="frostbite,windows,authentication_failed,">
+ <rule id="100102" level="10" frequency="5" timeframe="120">
+  <if_sid>60122</if_sid>
+  <if_matched_sid>60122</if_matched_sid>
+   <same_field>win.eventdata.targetUserName</same_field>
+   <same_field>win.eventdata.targetDomainName</same_field>
+   <description>FrostBite -- Review Needed -- Repeated Windows Logon failures for $(win.eventdata.targetDomainName)\$(win.eventdata.targetUserName)</description>
+ </rule>
+</group>
+
+<group name="frostbite,windows,scheduled_task,">
+ <rule id="100103" level="10">
+  <if_sid>60228</if_sid>
+   <field name="win.eventdata.taskContent" type="pcre2">(?is)powershell\.exe.*\s-(?:e|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)\s</field>
+   <description>FrostBite -- Review Needed -- Scheduled task - Contains encoded PowerShell - $(win.eventdata.taskName)</description>
+    <mitre>
+     <id>T1053.005</id>
+    </mitre>
+ </rule>
+</group>
+
+<group name="frostbite,windows,sensitive_file,">
+ <rule id="100104" level="7">
+  <if_sid>60103</if_sid>
+   <field name="win.system.eventID" type="pcre2">^4663$</field>
+   <field name="win.eventdata.objectName" type="pcre2">(?i)^C:\\+FrostBite\\+Sensitive\\+payroll-data\.txt$</field>
+   <field name="win.eventdata.accessMask" type="pcre2">(?i)^0x0*1$</field>
+   <description>FrostBite -- Review Needed -- $(win.eventdata.subjectUserName) via $(win.eventdata.processName) read a sensitive payroll file.</description>
+ </rule>
+</group>
+
+<group name="frostbite,windows,powershell,review,">
+ <rule id="100105" level="7">
+  <if_group>windows</if_group>
+   <field name="win.system.channel" type="pcre2">(?i)^Microsoft-Windows-PowerShell/Operational$</field>
+   <field name="win.system.eventID" type="pcre2">^4104$</field>
+   <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)\b(?:Invoke-Expression|iex)\b</field>
+   <description>FrostBite -- Review Needed -- Invoke Expression or iex is inside of a PowerShell script block</description>
+   <mitre>
+    <id>T1059.001</id>
+   </mitre>
+ </rule>
+</group>

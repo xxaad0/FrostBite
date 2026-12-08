@@ -1,0 +1,12 @@
+﻿
+
+EnableScriptBlockLogging : 1
+PSPath                   : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsof
+                           t\Windows\Powershell\ScriptBlockLogging
+PSParentPath             : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsof
+                           t\Windows\Powershell
+PSChildName              : ScriptBlockLogging
+PSProvider               : Microsoft.PowerShell.Core\Registry
+
+
+

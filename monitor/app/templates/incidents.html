@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FrostBite Incidents</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            color: black;
+            margin: 20px;
+        }
+
+        h1, a {
+            color: navy;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid gray;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: lightgray;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>FrostBite - Incidents</h1>
+    <a href="/">Back to dashboard</a>
+
+    <p>Total incidents: {{ incidents | length }}</p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Incident</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Linked alert</th>
+                    <th>Created (UTC)</th>
+                    <th>Updated (UTC)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for incident in incidents %}
+                <tr>
+                    <td>
+                        <a href="/incidents/{{ incident.id }}">
+                            {{ incident.id }}
+                        </a>
+                    </td>
+                    <td>{{ incident.title }}</td>
+                    <td>{{ incident.status }}</td>
+                    <td>
+                        <a href="/alerts/{{ incident.alert_id }}">
+                            {{ incident.alert_id }}
+                        </a>
+                    </td>
+                    <td>{{ incident.created_at }}</td>
+                    <td>{{ incident.updated_at }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No incidents created yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

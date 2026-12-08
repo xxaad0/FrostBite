@@ -1,0 +1,48 @@
+# Credentials
+.env
+.env.*
+!.env.example
+client.keys
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+wazuh-install-files*
+wazuh-passwords*
+
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime data and backups
+data/
+backups/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.log
+*.evtx
+
+# Virtual machine files
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.ova
+*.iso
+*.sav
+
+# Temporary and editor files
+*.tmp
+*.bak
+*.swp
+*~
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

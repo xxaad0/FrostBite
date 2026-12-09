@@ -2,7 +2,9 @@
 
 Monitor events on Windows hosts, and investigate some Wazuh alert types, optionally using AI assistance.
 
-Written by Saad Shahid for a course project for CB8105 Fundamentals of Security Technology at Toronto Metropolitan University.
+Written by Saad Shahid for a CB8105 Fundamentals of Security Technology course project at Toronto Metropolitan University.
+
+Full Report: https://docs.google.com/document/d/1oaxWSAHgWP2bbqFDvtJ6A_lXxlyP0d4m/edit?usp=sharing&ouid=112797552654633451731&rtpof=true&sd=true
 
 ## Overview
 

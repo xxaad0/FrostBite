@@ -4,7 +4,7 @@ Monitor events on Windows hosts, and investigate some Wazuh alert types, optiona
 
 Written by Saad Shahid for a CB8105 Fundamentals of Security Technology course project at Toronto Metropolitan University.
 
-Full Report: https://docs.google.com/document/d/1oaxWSAHgWP2bbqFDvtJ6A_lXxlyP0d4m/edit?usp=sharing&ouid=112797552654633451731&rtpof=true&sd=true
+Full Report: https://drive.google.com/file/d/1zno3VT4JDPuI6CBkhZ72XtEBWz114NIg/view?usp=sharing
 
 ## Overview
 
